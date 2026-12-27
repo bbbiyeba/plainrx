@@ -68,7 +68,8 @@ footer > div { max-width: calc(var(--wide) + 2.3rem); margin: 0 auto; padding: 2
 footer p + p { margin-top: 0.75rem; max-width: 60ch; }
 footer .brand { color: #fff; }
 footer .brand mark { color: var(--ink); }
-footer a { color: #fff; }
+footer a { color: #8ec5ff; text-decoration: underline; text-underline-offset: 0.2em; }
+footer a:hover { color: var(--marker); text-decoration-thickness: 2px; }
 footer .credits { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; max-width: none; margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid #45566d; }
 
 /* ---------- App ---------- */
@@ -224,6 +225,6 @@ a.button { display: inline-flex; align-items: center; text-decoration: none; }
 
 @media print {
   .no-print, .tools, .top, .demo, footer .brand, footer .credits, details:not([open]) { display: none; }
-  footer { background: none; color: var(--ink); }
+  footer, footer a { background: none; color: var(--ink); }
   .card, .item { break-inside: avoid-page; }
 }
