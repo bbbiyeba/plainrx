@@ -53,7 +53,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               PlainRx is a reading helper. It does not replace your doctor, nurse, or pharmacist, and it can make
               mistakes. If you think this is an emergency, <a href="tel:911">call 911</a>.
             </p>
-            <p>
+            <p className="credits">
+              <span>
+                Built by Bryce Biyeba (<a href="https://github.com/bbbiyeba">@bbbiyeba</a>)
+              </span>
+              <Link href="/license">MIT License</Link>
               <Link href="/privacy">Privacy</Link>
             </p>
           </div>

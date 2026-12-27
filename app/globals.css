@@ -69,6 +69,7 @@ footer p + p { margin-top: 0.75rem; max-width: 60ch; }
 footer .brand { color: #fff; }
 footer .brand mark { color: var(--ink); }
 footer a { color: #fff; }
+footer .credits { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; max-width: none; margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid #45566d; }
 
 /* ---------- App ---------- */
 
@@ -213,7 +214,7 @@ a.button { display: inline-flex; align-items: center; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 @media print {
-  .no-print, .tools, .top, .demo, footer .brand, details:not([open]) { display: none; }
+  .no-print, .tools, .top, .demo, footer .brand, footer .credits, details:not([open]) { display: none; }
   footer { background: none; color: var(--ink); }
   .card, .item { break-inside: avoid-page; }
 }
