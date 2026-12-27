@@ -9,18 +9,34 @@ Turns hospital discharge papers into plain steps, a medicine and visit checklist
 
 ## Run it
 
-Needs Node 22 or newer.
+Needs Node 22 or 24.
 
 ```sh
 npm install
-cp .env.example .env.local
 npm run dev        # http://localhost:3000
 ```
 
-In `.env.local`, do one of these:
+This starts **demo mode**: the homepage and the app, using only the made-up sample papers and fixed Spanish. There is no place to enter real papers, and the AI service is never called.
 
-- Set `ANTHROPIC_API_KEY` to use the live AI service.
-- Set `PLAINRX_FAKE_AI=1` to click through with canned results. Only the built-in sample works, any photo returns the sample text, and translations are English with a language tag.
+For the live service, copy `.env.example` to `.env.local`, then set `ANTHROPIC_API_KEY` and `PLAINRX_LIVE_AI=1`. Use made-up papers only until the launch checklist in [docs/PRIVACY.md](docs/PRIVACY.md) is done.
+
+## Deploy on Vercel
+
+1. On GitHub, make `main` the default branch (Settings → General → Default branch). Vercel publishes that branch.
+2. At [vercel.com/new](https://vercel.com/new), sign in with GitHub and import the `plainrx` repository. If it is not listed, choose the option to adjust GitHub permissions and give Vercel access to it.
+3. Leave every setting as it is. **Add no environment variables.** Choose Deploy.
+
+After that, each push to `main` updates the site, and each pull request gets its own preview link. Do not set `PLAINRX_LIVE_AI` on a public site before the launch checklist is done.
+
+## Change the look
+
+| To change | Edit |
+|---|---|
+| Colors, widths, corners | The `:root` values at the top of `app/globals.css` |
+| Fonts | `app/layout.tsx` |
+| Homepage words and sections | `app/page.tsx` |
+| The tap-a-line sample | `components/home/SampleExplorer.tsx` |
+| Header and footer | `app/layout.tsx` |
 
 ## Check it
 

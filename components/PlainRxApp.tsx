@@ -14,7 +14,7 @@ const MAX_PHOTOS = 6;
 const noSubscribe = () => () => {};
 const hasSavedPlan = () => loadPlan() !== null;
 
-export function PlainRxApp() {
+export function PlainRxApp({ demo }: { demo: boolean }) {
   const [stage, setStage] = useState<Stage>("start");
   const [text, setText] = useState("");
   const [photos, setPhotos] = useState<File[]>([]);
@@ -150,6 +150,7 @@ export function PlainRxApp() {
         onSave={toggleSave}
         onStartOver={startOver}
         headingRef={heading}
+        demo={demo}
       />
     );
   }
@@ -160,7 +161,12 @@ export function PlainRxApp() {
         <h1 ref={heading} tabIndex={-1}>
           Check the words
         </h1>
-        {fromPhoto ? (
+        {demo ? (
+          <p>
+            Here you would compare the text with your papers and fix anything wrong before it is used. In this demo the
+            text cannot be changed.
+          </p>
+        ) : fromPhoto ? (
           <p>
             This is what we read from your photo. <strong>Compare it with your papers.</strong> Look closely at medicine
             names, doses, and dates. Fix anything wrong. <code>[unclear]</code> marks words we could not read.
@@ -168,14 +174,16 @@ export function PlainRxApp() {
         ) : (
           <p>This is what will be sent. Fix anything wrong, and take out anything you do not want to share.</p>
         )}
+        {!demo && (
         <p className="hint">
           {removed > 0
             ? `We took out ${removed} item${removed === 1 ? "" : "s"} that looked like your name, birth date, or ID numbers.`
             : "We did not find a labeled name, birth date, or ID number to take out."}{" "}
           We can miss some, so please check.
         </p>
+        )}
         <label htmlFor="review">Text from your papers</label>
-        <textarea id="review" rows={16} value={text} onChange={(e) => setText(e.target.value)} disabled={!!busy} />
+        <textarea id="review" rows={16} value={text} onChange={(e) => setText(e.target.value)} disabled={!!busy} readOnly={demo} />
         {text.length > MAX_TEXT && (
           <p className="error">This is too long to do at once. Try one section at a time.</p>
         )}
@@ -197,6 +205,39 @@ export function PlainRxApp() {
     );
   }
 
+  const savedButton = savedExists && (
+    <button type="button" className="button secondary" onClick={openSaved}>
+      Open my saved plan
+    </button>
+  );
+
+  // The demo has no place to type, paste or upload, so real papers cannot be entered.
+  if (demo) {
+    return (
+      <div className="stack">
+        <h1 ref={heading} tabIndex={-1}>
+          Try it with sample papers
+        </h1>
+        <p className="lead">
+          These papers are made up. They have the short forms and hard words that real ones do.
+        </p>
+        <pre className="slip" tabIndex={0} aria-label="Sample discharge papers">
+          {SAMPLE_TEXT}
+        </pre>
+        <div className="row">
+          <button type="button" className="button" onClick={() => review(SAMPLE_TEXT, false)}>
+            Use these papers
+          </button>
+          {savedButton}
+        </div>
+        <p className="hint">
+          In the full version, this is where you add photos or paste your own text. That is turned off here so no one
+          shares real health papers.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="stack">
       <h1 ref={heading} tabIndex={-1}>
@@ -205,11 +246,7 @@ export function PlainRxApp() {
       <p className="lead">
         Get simple steps, a medicine list, and reminders. You can read them in your own language, too.
       </p>
-      {savedExists && (
-        <button type="button" className="button secondary" onClick={openSaved}>
-          Open my saved plan
-        </button>
-      )}
+      {savedButton}
 
       <label className="check consent">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />

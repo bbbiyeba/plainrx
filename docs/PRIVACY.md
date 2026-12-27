@@ -4,7 +4,9 @@ This is an engineering plan, not legal advice. Have a health privacy lawyer revi
 
 ## Status: test version only
 
-The app shows a "Do not use real patient papers" banner until `NEXT_PUBLIC_DEMO_MODE=false` is set at build time. Leave it on until the launch checklist is done.
+Without any settings the site runs in demo mode. It has no place to enter papers, the server accepts only the built-in sample, and the AI service is never called, even if a key is present. Turning on the live service takes `PLAINRX_LIVE_AI=1`.
+
+The "Do not use real patient papers" banner always shows in demo mode. With the live service on, it stays until `NEXT_PUBLIC_DEMO_MODE=false` is set at build time. Leave it on until the launch checklist is done.
 
 ## Where the data goes
 
@@ -54,7 +56,7 @@ Checked against Anthropic's [data retention page](https://platform.claude.com/do
 - [ ] Pharmacist, nurse and bilingual reviewers have signed off on test results
 - [ ] Outside security test done
 - [ ] Written plan for a breach and for reports of a wrong plan, with a contact address in the app
-- [ ] `NEXT_PUBLIC_DEMO_MODE=false`
+- [ ] Only then: `PLAINRX_LIVE_AI=1` and `NEXT_PUBLIC_DEMO_MODE=false`
 
 ## Rules for contributors
 

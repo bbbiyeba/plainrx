@@ -7,7 +7,7 @@ try {
 } catch {
   // No local file. Use the shell's environment.
 }
-process.env.PLAINRX_FAKE_AI = "";
+process.env.PLAINRX_LIVE_AI = "1";
 
 describe.concurrent("live plans", () => {
   for (const testCase of CASES) {

@@ -48,7 +48,8 @@ This is why the exact quote sits next to every item, and why the clinical review
 
 | Screen | What it does |
 |---|---|
-| 1. Start | Consent box, then add photos or paste text. Sample papers for a trial run. Link to a saved plan. |
+| Homepage | Says what PlainRx is, with a sample to tap through. |
+| 1. Start | Consent box, then add photos or paste text. In the demo, only the sample papers. Link to a saved plan. |
 | 2. Check the words | Shows the exact text that will be used, ready to edit. |
 | 3. Your plan | Warning signs first, then medicines, steps, visits, and questions to ask. Has the language menu, printed quotes, tick boxes, print, and save. |
 | 4. Set reminders (part of the plan) | The patient picks every time. Shows why a medicine cannot have a reminder. |

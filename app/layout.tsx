@@ -1,37 +1,62 @@
 import type { Metadata, Viewport } from "next";
+import { Atkinson_Hyperlegible_Mono, Atkinson_Hyperlegible_Next } from "next/font/google";
 import Link from "next/link";
+import { showTestBanner } from "@/lib/server/mode";
 import "./globals.css";
 
+// Drawn by the Braille Institute to keep look-alike letters and numbers apart (1 l I, 0 O).
+const sans = Atkinson_Hyperlegible_Next({ subsets: ["latin", "latin-ext"], variable: "--font-sans", adjustFontFallback: false });
+const mono = Atkinson_Hyperlegible_Mono({ subsets: ["latin"], variable: "--font-mono", adjustFontFallback: false });
+
+// Vercel sets this to the site's public address, which link previews need.
+const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+
 export const metadata: Metadata = {
-  title: "PlainRx: your discharge papers in plain words",
-  description: "Turn hospital discharge papers into simple steps, a medicine list, and reminders.",
+  metadataBase: new URL(host ? `https://${host}` : "http://localhost:3000"),
+  title: { default: "PlainRx: hospital papers in plain words", template: "%s | PlainRx" },
+  description: "PlainRx turns hospital discharge papers into simple steps, a medicine list, and reminders.",
+  openGraph: { type: "website", siteName: "PlainRx" },
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1 };
-
-const demo = process.env.NEXT_PUBLIC_DEMO_MODE !== "false";
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#14233a" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
       <body>
-        {demo && (
+        {showTestBanner() && (
           <p className="demo" role="note">
-            <strong>Test version.</strong> Do not use real patient papers. Use the sample.
+            <strong>Test version.</strong> Do not use real patient papers.
           </p>
         )}
         <header className="top">
           <Link href="/" className="brand">
-            Plain<span>Rx</span>
+            Plain<mark>Rx</mark>
           </Link>
-          <Link href="/privacy">Privacy</Link>
+          <nav aria-label="Main">
+            <Link href="/#how" className="wide-only">
+              How it works
+            </Link>
+            <Link href="/privacy">Privacy</Link>
+            <Link href="/app" className="nav-cta">
+              Open the app
+            </Link>
+          </nav>
         </header>
-        <main>{children}</main>
+        {children}
         <footer>
-          <p>
-            PlainRx is a reading helper. It does not replace your doctor, nurse, or pharmacist, and it can make
-            mistakes. If you think this is an emergency, <a href="tel:911">call 911</a>.
-          </p>
+          <div>
+            <p className="brand">
+              Plain<mark>Rx</mark>
+            </p>
+            <p>
+              PlainRx is a reading helper. It does not replace your doctor, nurse, or pharmacist, and it can make
+              mistakes. If you think this is an emergency, <a href="tel:911">call 911</a>.
+            </p>
+            <p>
+              <Link href="/privacy">Privacy</Link>
+            </p>
+          </div>
         </footer>
       </body>
     </html>

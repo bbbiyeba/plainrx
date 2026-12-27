@@ -18,3 +18,6 @@ export const isRtl = (code: string) => {
   const language = findLanguage(code);
   return language !== undefined && "rtl" in language;
 };
+
+/** The only translation the demo has. Its text is in lib/demo-es.ts. */
+export const DEMO_LANGUAGE = "es";
