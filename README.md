@@ -16,7 +16,7 @@ No sign-up. The live site is a demo that uses made-up sample papers.
 
 Jo comes home from the hospital with papers that say things like "PO TID" and "taper." PlainRx turns one line into "Take 1 capsule by mouth 3 times a day for 7 days." For another, it says it is not sure and tells Jo to ask first.
 
-[Watch Jo's story](https://plainrx.vercel.app/#story) (29 seconds, captioned, with optional sound), or [walk through the sample papers yourself](https://plainrx.vercel.app/app).
+[Watch Jo's story](https://plainrx.vercel.app/#story) (30 seconds, with captions and an optional voiceover), or [walk through the sample papers yourself](https://plainrx.vercel.app/app).
 
 ## What it does
 

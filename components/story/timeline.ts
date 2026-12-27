@@ -7,7 +7,7 @@ const SCENES = [
   { id: "steps", length: 3.5, caption: "It turns the papers into plain steps." },
   { id: "unsure", length: 3, caption: "When it isn’t sure, it says so." },
   { id: "happy", length: 2.6, caption: "Now Jo knows what to do, and what to ask." },
-  { id: "end", length: 2.4, caption: "It helps you read. It does not replace your care team." },
+  { id: "end", length: 3.3, caption: "It helps you read. It does not replace your care team." },
 ] as const;
 
 export type SceneId = (typeof SCENES)[number]["id"];

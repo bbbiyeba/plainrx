@@ -83,7 +83,7 @@ export function StoryPlayer() {
         <Story time={time} />
       </div>
       <p className="sr-only">
-        A short cartoon with music and no spoken words. Jo has a cough and goes to the hospital. A nurse gives Jo papers to take home. Jo cannot follow
+        A short cartoon. With the sound on, a narrator reads the captions. Jo has a cough and goes to the hospital. A nurse gives Jo papers to take home. Jo cannot follow
         words like “PO TID,” “dyspnea,” and “taper.” Jo opens PlainRx. It says to take 1 capsule by mouth 3 times a day
         for 7 days. It also says it is not sure about the prednisone, because the papers do not say how much to take, and
         tells Jo to ask first. Now Jo knows what to do and what to ask.

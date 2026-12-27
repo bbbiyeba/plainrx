@@ -1,14 +1,22 @@
 /*
- * Makes the music and sound effects for the Jo cartoon. Everything is computed here, with no samples.
- * If scene lengths change in components/story/timeline.ts, change the times below too. Then:
- *   node scripts/story-sound.mjs story.wav && ffmpeg -i story.wav -b:a 112k public/jo-story.mp3
+ * Makes the music and sound effects that go under the narrator in the Jo cartoon. Everything is
+ * computed here, with no samples. narration.mp3 holds the voice, already timed to the scenes. It was
+ * made with Kokoro, an open voice model (Apache-2.0).
+ *
+ * If scene lengths change in components/story/timeline.ts, the times below and the narration must
+ * change too. To mix the two, with the music dipping while the narrator talks:
+ *
+ *   node scripts/story-sound.mjs music.wav
+ *   ffmpeg -i music.wav -i scripts/narration.mp3 -filter_complex "[1]aresample=44100,asplit[v][key];\
+ *     [0]volume=0.35[m];[m][key]sidechaincompress=threshold=0.02:ratio=2.2:attack=40:release=450[low];\
+ *     [low][v]amix=2:normalize=0,alimiter=limit=0.85:level=0" -ac 1 -b:a 112k public/jo-story.mp3
  */
 import { writeFileSync } from "node:fs";
 
 const RATE = 44100;
-const LENGTH = 29;
-const music = new Float64Array(RATE * LENGTH);
-const effects = new Float64Array(RATE * LENGTH);
+const LENGTH = 29.9;
+const music = new Float64Array(Math.round(RATE * LENGTH));
+const effects = new Float64Array(Math.round(RATE * LENGTH));
 
 let seed = 7;
 const noise = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
@@ -73,19 +81,6 @@ function cough(at) {
     add(effects, at + d, 0.17, gain * 0.35, (t) => Math.sign(Math.sin(TAU * (190 - 300 * t) * t)) * Math.exp(-t * 20) * 0.5);
   }
 }
-/** Cartoon mumbling, so mouths that move make a sound without words. */
-function mumble(from, to, pitch) {
-  for (let at = from, i = 0; at < to; at += 0.125, i++) {
-    if (i % 5 === 4) continue;
-    const f = pitch * [1, 1.18, 0.94, 1.1, 1, 1.26, 1.05][i % 7];
-    const vowel = [700, 480, 900, 560][i % 4];
-    add(effects, at, 0.1, 0.13, (t) => {
-      let sum = 0;
-      for (let h = 1; h <= 9; h++) sum += Math.sin(TAU * f * h * t) * (0.12 + Math.exp(-(((f * h - vowel) / 260) ** 2)));
-      return sum * Math.sin((Math.PI * t) / 0.1);
-    });
-  }
-}
 
 // ---- Music: 120 beats a minute, so a bar is 2 seconds and the app opens on a downbeat at 16 s.
 const bar = (at, root, chord, pattern, gain) => {
@@ -131,7 +126,7 @@ pad(25, ["B3", "D4", "G4"], 1.6);
 // Ending
 bass(26.5, "C3", 2.2, 0.22);
 ["C5", "E5", "G5", "C6"].forEach((n, i) => pluck(26.5 + i * 0.09, n, 0.17, 0.6));
-pad(26.5, ["C4", "E4", "G4", "C5"], 2.4, 0.032);
+pad(26.5, ["C4", "E4", "G4", "C5"], 3.3, 0.032);
 
 // ---- Effects, at the times things happen on screen
 for (let n = 0; ; n++) {
@@ -144,13 +139,10 @@ cough(2.72);
 hiss(3, 0.9, 0.17, 900, 400, swell); // doors
 for (const at of [5, 9.5, 15, 17.5, 21, 24, 26.6]) whoosh(at);
 bubble(5.5);
-mumble(5.6, 7.3, 285);
 paper(6.9);
 bubble(8.1);
-mumble(8.2, 8.85, 215);
 for (const at of [10.1, 10.9, 11.7]) bubble(at, 0.19);
 bubble(12.7);
-mumble(12.8, 13.85, 205);
 paper(15.15);
 for (const [i, n] of ["G5", "C6", "E6"].entries()) pluck(16 + i * 0.08, n, 0.2, 0.55, effects); // the app opens
 hiss(17.8, 0.65, 0.24, 2200, 3400, swell, 0.9); // highlighter
@@ -160,7 +152,6 @@ hiss(21.3, 0.65, 0.22, 2200, 3400, swell, 0.9);
 pluck(22, "E5", 0.17, 0.3, effects); // "Ask before you take it"
 pluck(22.18, "A5", 0.17, 0.4, effects);
 bubble(24.4);
-mumble(24.5, 25.65, 235);
 
 // ---- Mix, soften the peaks, and write a WAV file
 const out = new Float64Array(music.length);
