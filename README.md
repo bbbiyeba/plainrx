@@ -24,6 +24,7 @@ Jo comes home from the hospital with papers that say things like "PO TID" and "t
 - **One checklist.** Puts medicines, doses, visits, and when to call for help in one place you can check off or print.
 - **Says when it is not sure.** Compares each dose, number, and date with the words on the papers. Anything that does not match is flagged, so you know to ask.
 - **Shows the original.** The exact words from the papers stay one tap away.
+- **Reads aloud.** Speaks the whole plan or one part, warnings included, and marks each item as it goes. It uses only voices on your device.
 - **Reminders.** Makes a calendar file for daily medicines and visits. Medicine names stay out of it unless you turn them on.
 - **Private by design.** No accounts, ads, or trackers. The server does not store papers, and a plan is saved only if you ask, on your own device.
 
@@ -80,6 +81,7 @@ npm run eval       # live test on made-up papers; needs an API key and costs mon
 | `lib/verify.ts` | Compares the AI's draft with the papers and flags mismatches |
 | `lib/numbers.ts` | Reads numbers and "times a day" without AI |
 | `lib/translate.ts` | Checks translations for lost numbers and names |
+| `lib/speech.ts` | Decides what is read aloud and picks a voice on the device |
 | `lib/reminders.ts` | Decides what can have a reminder and builds the calendar file |
 | `lib/redact.ts` | Takes labeled identifiers out of text before it is sent |
 | `lib/server/` | AI calls, prompts, and request limits |

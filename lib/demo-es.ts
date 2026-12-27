@@ -83,6 +83,11 @@ const LABELS_ES: Record<LabelKey, string> = {
   saveFailed: "No pudimos guardar en este dispositivo. Imprima su plan para conservarlo.",
   print: "Imprimir",
   startOver: "Empezar de nuevo",
+  readAll: "Leer mi plan en voz alta",
+  readAloud: "Leer en voz alta",
+  stopReading: "Dejar de leer",
+  readFailed: "La lectura se detuvo antes de terminar. Intente otra vez o lea el plan en la pantalla.",
+  noVoice: "Este dispositivo no tiene una voz instalada para este idioma, así que no podemos leer su plan en voz alta.",
   compare: "Compare esta lista con sus papeles. Puede faltar algo.",
 };
 

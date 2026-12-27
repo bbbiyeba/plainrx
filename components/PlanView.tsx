@@ -4,9 +4,11 @@ import { useState, useSyncExternalStore, type ReactNode, type RefObject } from "
 import { translateItems } from "@/lib/client";
 import { FLAG_LABELS, LABELS, type LabelKey } from "@/lib/labels";
 import { DEMO_LANGUAGE, isRtl, LANGUAGES } from "@/lib/languages";
-import type { Checked, FlagCode, Plan, Translation } from "@/lib/schema";
+import type { Checked, Plan, Translation } from "@/lib/schema";
+import { shownFlags, type Reading, type SectionId } from "@/lib/speech";
 import { planItems } from "@/lib/translate";
 import { Reminders } from "./Reminders";
+import { useReadAloud } from "./useReadAloud";
 
 interface Props {
   plan: Plan;
@@ -38,7 +40,10 @@ export function PlanView({ plan, done, onToggle, saved, saveFailed, onSave, onSt
   const [error, setError] = useState("");
   const day = useSyncExternalStore(watchDay, today, () => "");
 
+  const voice = useReadAloud(plan, translation);
+
   async function chooseLanguage(code: string) {
+    voice.stop();
     setLanguage(code);
     setError("");
     setTranslation(null);
@@ -80,11 +85,9 @@ export function PlanView({ plan, done, onToggle, saved, saveFailed, onSave, onSt
         <strong>{label("notSure")}</strong>
         <ul>
           {item.unsureReason && <li>{say(`${item.id}.why`, item.unsureReason, true)}</li>}
-          {item.flags
-            .filter((f) => f !== "model_unsure" || !item.unsureReason)
-            .map((f: FlagCode) => (
-              <li key={f}>{say(`flag.${f}`, FLAG_LABELS[f])}</li>
-            ))}
+          {shownFlags(item).map((f) => (
+            <li key={f}>{say(`flag.${f}`, FLAG_LABELS[f])}</li>
+          ))}
         </ul>
       </div>
     );
@@ -97,6 +100,30 @@ export function PlanView({ plan, done, onToggle, saved, saveFailed, onSave, onSt
       </blockquote>
     </details>
   );
+
+  const readButton = (what: Reading, title: LabelKey) =>
+    voice.canRead && (
+      <button
+        type="button"
+        className="button secondary read"
+        aria-describedby={what === "all" ? undefined : `title-${what}`}
+        onClick={() => voice.toggle(what)}
+      >
+        {label(voice.reading === what ? "stopReading" : title)}
+      </button>
+    );
+
+  const title = (section: SectionId) => (
+    <div className="card-head">
+      <h2 id={`title-${section}`} {...local}>
+        {label(section)}
+      </h2>
+      {readButton(section, "readAloud")}
+    </div>
+  );
+
+  /** Marks the item being read, so people can follow along. */
+  const mark = (id: string) => (voice.itemId === id ? "reading" : undefined);
 
   const tick = (key: string, name: string, text: ReactNode) => (
     <label className="check" key={key}>
@@ -137,6 +164,13 @@ export function PlanView({ plan, done, onToggle, saved, saveFailed, onSave, onSt
             {error}
           </p>
         )}
+        {readButton("all", "readAll")}
+        {!voice.canRead && !busy && <p className="hint">{label("noVoice", true)}</p>}
+        {voice.failed && (
+          <p role="alert" className="error">
+            {label("readFailed", true)}
+          </p>
+        )}
       </div>
 
       {translation && (
@@ -151,11 +185,11 @@ export function PlanView({ plan, done, onToggle, saved, saveFailed, onSave, onSt
       {plan.hasUnclearText && <p className="unsure">{label("unclearText", true)}</p>}
 
       <section className="card help">
-        <h2 {...local}>{label("warningSigns")}</h2>
+        {title("warningSigns")}
         {plan.warningSigns.length ? (
           <ul>
             {plan.warningSigns.map((w) => (
-              <li key={w.id}>
+              <li key={w.id} className={mark(w.id)}>
                 {say(w.id, w.text, true)}
                 {unsure(w)}
                 {printed(w.quote)}
@@ -168,7 +202,7 @@ export function PlanView({ plan, done, onToggle, saved, saveFailed, onSave, onSt
       </section>
 
       <section className="card">
-        <h2 {...local}>{label("medicines")}</h2>
+        {title("medicines")}
         <p>{label(plan.medicines.length ? "compare" : "noMedicines", true)}</p>
         {plan.missedDoses.length > 0 && (
           <div className="unsure">
@@ -181,7 +215,7 @@ export function PlanView({ plan, done, onToggle, saved, saveFailed, onSave, onSt
           </div>
         )}
         {plan.medicines.map((m) => (
-          <article key={m.id} className={`item ${m.action}`}>
+          <article key={m.id} className={`item ${m.action} ${mark(m.id) ?? ""}`}>
             <p className="tag" {...local}>
               {label(m.action, m.action === "stop")}
             </p>
@@ -216,10 +250,10 @@ export function PlanView({ plan, done, onToggle, saved, saveFailed, onSave, onSt
       </section>
 
       <section className="card">
-        <h2 {...local}>{label("steps")}</h2>
+        {title("steps")}
         <ol className="steps">
           {plan.steps.map((s) => (
-            <li key={s.id}>
+            <li key={s.id} className={mark(s.id)}>
               {tick(s.id, "", say(s.id, s.text, true))}
               {unsure(s)}
               {printed(s.quote)}
@@ -229,10 +263,10 @@ export function PlanView({ plan, done, onToggle, saved, saveFailed, onSave, onSt
       </section>
 
       <section className="card">
-        <h2 {...local}>{label("appointments")}</h2>
+        {title("appointments")}
         {!plan.appointments.length && <p>{label("noAppointments", true)}</p>}
         {plan.appointments.map((a) => (
-          <article key={a.id} className="item">
+          <article key={a.id} className={`item ${mark(a.id) ?? ""}`}>
             <h3 lang="en" dir="ltr">
               {a.who}
             </h3>
@@ -248,10 +282,10 @@ export function PlanView({ plan, done, onToggle, saved, saveFailed, onSave, onSt
 
       {plan.questions.length > 0 && (
         <section className="card">
-          <h2 {...local}>{label("questions")}</h2>
+          {title("questions")}
           <ul>
             {plan.questions.map((q, i) => (
-              <li key={i}>{say(`q${i + 1}`, q, true)}</li>
+              <li key={i} className={mark(`q${i + 1}`)}>{say(`q${i + 1}`, q, true)}</li>
             ))}
           </ul>
         </section>

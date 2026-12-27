@@ -54,6 +54,11 @@ export const LABELS = {
   saveFailed: "We could not save on this device. Print your plan to keep it.",
   print: "Print",
   startOver: "Start over",
+  readAll: "Read my plan aloud",
+  readAloud: "Read aloud",
+  stopReading: "Stop reading",
+  readFailed: "The reading stopped early. Please try again, or read the plan on the screen.",
+  noVoice: "This device has no built-in voice for this language, so we cannot read your plan aloud.",
   compare: "Check this list against your papers. Something could be missing.",
 } as const;
 
