@@ -59,3 +59,7 @@ npm run eval       # live test on made-up papers; needs an API key and costs mon
 | `lib/redact.ts` | Takes labeled identifiers out of text before it is sent |
 | `lib/server/` | AI calls, prompts, and request limits |
 | `components/`, `app/` | Screens and API routes |
+
+## License
+
+[MIT](LICENSE). Built by [Bryce Biyeba](https://github.com/bbbiyeba).
