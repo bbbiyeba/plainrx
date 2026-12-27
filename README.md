@@ -27,7 +27,10 @@ In `.env.local`, do one of these:
 ```sh
 npm run check      # lint, types, tests
 npm run build
+npm run eval       # live test on made-up papers; needs an API key and costs money
 ```
+
+`npm run eval` checks that each medicine in `evals/cases.ts` is either right or flagged, that stopped medicines are marked, and that the reading level is near 6th grade.
 
 ## Where things are
 

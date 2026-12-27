@@ -60,7 +60,7 @@ The "does not replace your care team" message is in the page footer, the consent
 
 | Week | Work | Done when |
 |---|---|---|
-| 1 | This scaffold, plus live testing with an API key on 30 made-up discharge papers | Every medicine and dose is either right or flagged |
+| 1 | This scaffold, plus live testing with an API key on 30 made-up discharge papers (6 are in `evals/`) | Every medicine and dose is either right or flagged |
 | 2 | Photo testing: creases, shadows, handwriting, tables. Tune the prompts. | No wrong digit goes unflagged in the photo set |
 | 3 | Fixed, human-checked wording for buttons and warnings in the first 2 languages. Bilingual clinicians rate translations. Test with a screen reader. | Reviewers approve both languages |
 | 4 | A pharmacist and a nurse review plans. Try it with 5 to 8 patients or caregivers. Finish the launch checklist in [PRIVACY.md](PRIVACY.md). | No open safety issue |
@@ -74,7 +74,7 @@ Paste, photo reading, text check, plain steps, medicine and visit lists, flags, 
 ### Known gaps
 
 - **Not yet run against the live AI service.** Reading level, photo accuracy and translation quality are unmeasured.
-- Buttons, the start screen and reminder settings are in English only.
+- The start and check screens and the page footer are in English only. The plan and its reminder settings are translated by machine.
 - Reading level is estimated but does not block a hard-to-read plan.
 - PDFs are not accepted. Take a photo or paste the text.
 - Numeric dates are read month first, as US papers print them.

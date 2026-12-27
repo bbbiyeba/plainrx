@@ -1,20 +1,26 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { buildCalendar, DEFAULT_DAYS, reminderBlock } from "@/lib/reminders";
+import type { LabelKey } from "@/lib/labels";
 import type { Plan } from "@/lib/schema";
 
-const NOT_DAILY =
-  "No reminder: this is not a set number of times every day, or your papers do not say. Ask your care team.";
+interface Props {
+  plan: Plan;
+  /** Label text in the chosen language, with the English below it when "both" is true. */
+  label: (key: LabelKey, both?: boolean) => ReactNode;
+}
 
-export function Reminders({ plan }: { plan: Plan }) {
+type Message = { key: "setAllTimes"; name: string } | { key: "setOneTime" } | { key: "fileReady"; medicines: number; visits: number };
+
+export function Reminders({ plan, label }: Props) {
   const [times, setTimes] = useState<Record<string, string[]>>({});
   const [confirmed, setConfirmed] = useState<Record<string, boolean>>({});
   const [visits, setVisits] = useState<Record<string, string>>(() =>
     Object.fromEntries(plan.appointments.map((a) => [a.id, a.date && a.time ? `${a.date}T${a.time}` : ""])),
   );
   const [showDetails, setShowDetails] = useState(false);
-  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [message, setMessage] = useState<Message | null>(null);
 
   const setTime = (id: string, index: number, value: string) =>
     setTimes((all) => {
@@ -31,7 +37,7 @@ export function Reminders({ plan }: { plan: Plan }) {
       if (!filled.length) continue;
       // Half-set reminders could lead someone to skip a dose.
       if (new Set(filled).size !== medicine.timesPerDay) {
-        setMessage({ ok: false, text: `Set ${medicine.timesPerDay} different times for ${medicine.name}.` });
+        setMessage({ key: "setAllTimes", name: medicine.name });
         return;
       }
       medicines.push({ medicine, times: filled });
@@ -40,7 +46,7 @@ export function Reminders({ plan }: { plan: Plan }) {
       .filter((a) => visits[a.id] && (!a.flags.length || confirmed[a.id]))
       .map((appointment) => ({ appointment, at: visits[appointment.id]! }));
     if (!medicines.length && !appointments.length) {
-      setMessage({ ok: false, text: "Set at least one time first." });
+      setMessage({ key: "setOneTime" });
       return;
     }
 
@@ -51,10 +57,7 @@ export function Reminders({ plan }: { plan: Plan }) {
     link.download = "reminders.ics";
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 10_000);
-    setMessage({
-      ok: true,
-      text: `Your file has reminders for ${medicines.length} medicine(s) and ${appointments.length} visit(s). Open it to add them to your calendar, then check that they look right.`,
-    });
+    setMessage({ key: "fileReady", medicines: medicines.length, visits: appointments.length });
   }
 
   const confirmBox = (id: string) => (
@@ -64,17 +67,14 @@ export function Reminders({ plan }: { plan: Plan }) {
         checked={!!confirmed[id]}
         onChange={(e) => setConfirmed((c) => ({ ...c, [id]: e.target.checked }))}
       />
-      <span>We were not sure about this one. I checked it with my care team.</span>
+      <span>{label("iChecked", true)}</span>
     </label>
   );
 
   return (
     <section className="card no-print">
-      <h2>Set reminders</h2>
-      <p>
-        You pick the times. If you do not know what times are best, ask your pharmacist. We make a calendar file with
-        alerts for your phone or computer.
-      </p>
+      <h2>{label("setReminders")}</h2>
+      <p>{label("pickTimes", true)}</p>
 
       {plan.medicines
         .filter((m) => m.action !== "stop")
@@ -84,20 +84,18 @@ export function Reminders({ plan }: { plan: Plan }) {
           return (
             <fieldset key={m.id} className="item">
               <legend>{m.name}</legend>
-              {block === "not_daily" && <p className="hint">{NOT_DAILY}</p>}
+              {block === "not_daily" && <p className="hint">{label("notDaily", true)}</p>}
               {block !== "not_daily" && m.flags.length > 0 && confirmBox(m.id)}
               {block === null && (
                 <>
-                  <p className="hint">
-                    {m.timesPerDay} time(s) a day. Reminders stop after {days} days
-                    {m.durationDays === null
-                      ? ". Your papers do not say when to stop, so do not stop taking it just because reminders end."
-                      : ", as your papers say. If you already started, ask when your last day is."}
+                  <p>
+                    {label("timesADay")}: {m.timesPerDay} · {label("daysOfReminders")}: {days}
                   </p>
+                  <p className="hint">{label(m.durationDays === null ? "noEndDate" : "endDate", true)}</p>
                   <div className="row">
                     {Array.from({ length: m.timesPerDay! }, (_, i) => (
                       <label key={i}>
-                        Time {i + 1}
+                        {label("time")} {i + 1}
                         <input
                           type="time"
                           value={times[m.id]?.[i] ?? ""}
@@ -118,7 +116,7 @@ export function Reminders({ plan }: { plan: Plan }) {
           {a.flags.length > 0 && confirmBox(a.id)}
           {(!a.flags.length || confirmed[a.id]) && (
             <label>
-              Date and time (check against your papers)
+              {label("visitTime")}
               <input
                 type="datetime-local"
                 value={visits[a.id] ?? ""}
@@ -131,17 +129,27 @@ export function Reminders({ plan }: { plan: Plan }) {
 
       <label className="check">
         <input type="checkbox" checked={showDetails} onChange={(e) => setShowDetails(e.target.checked)} />
-        <span>
-          Show medicine and clinic names in my calendar. People who share your calendar, or see your lock screen, could
-          read them.
-        </span>
+        <span>{label("showNames", true)}</span>
       </label>
       <button type="button" className="button" onClick={download}>
-        Get my reminders
+        {label("getReminders")}
       </button>
-      <p role={message?.ok ? "status" : "alert"} className={message && !message.ok ? "error" : undefined}>
-        {message?.text}
-      </p>
+      <div
+        role={message?.key === "fileReady" ? "status" : "alert"}
+        className={message && message.key !== "fileReady" ? "error" : undefined}
+      >
+        {message && (
+          <p>
+            {label(message.key, true)}
+            {message.key === "setAllTimes" && <span lang="en"> {message.name}</span>}
+          </p>
+        )}
+        {message?.key === "fileReady" && (
+          <p>
+            {label("medicines")}: {message.medicines} · {label("appointments")}: {message.visits}
+          </p>
+        )}
+      </div>
     </section>
   );
 }

@@ -27,6 +27,33 @@ export const LABELS = {
   notSure: "We are not sure about this. Check with your care team.",
   missedDoses: "These lines in your papers have a dose, but we did not use them in your list. Read them on your papers:",
   unclearText: "Some words in your photo could not be read. This plan may be missing something.",
+  takenToday: "Taken today",
+  translationFailed: "Some parts did not pass our translation check, so they are in English. Ask an interpreter about them.",
+  hardToRead: "Some of this may still be hard to read. Ask your care team to go over it with you.",
+  setReminders: "Set reminders",
+  pickTimes:
+    "You pick the times. If you do not know what times are best, ask your pharmacist. We make a calendar file with alerts for your phone or computer.",
+  notDaily:
+    "No reminder: this is not a set number of times every day, or your papers do not say. Ask your care team.",
+  iChecked: "We were not sure about this one. I checked it with my care team.",
+  timesADay: "Times a day",
+  daysOfReminders: "Days of reminders",
+  noEndDate:
+    "Your papers do not say when to stop this medicine. Do not stop taking it just because the reminders end.",
+  endDate: "This is how long your papers say to take it. If you already started, ask when your last day is.",
+  time: "Time",
+  visitTime: "Date and time (check against your papers)",
+  showNames:
+    "Show medicine and clinic names in my calendar. People who share your calendar, or see your lock screen, could read them.",
+  getReminders: "Get my reminders",
+  setAllTimes: "Set a different time for each dose of this medicine:",
+  setOneTime: "Set at least one time first.",
+  fileReady: "Your reminder file is ready. Open it to add them to your calendar, then check that they look right.",
+  keepPlan: "Keep this plan",
+  saveHere: "Save on this device. Anyone who can open this browser can read it. Turn this off to delete it.",
+  saveFailed: "We could not save on this device. Print your plan to keep it.",
+  print: "Print",
+  startOver: "Start over",
   compare: "Check this list against your papers. Something could be missing.",
 } as const;
 

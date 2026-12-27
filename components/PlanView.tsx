@@ -141,9 +141,7 @@ export function PlanView({ plan, done, onToggle, saved, saveFailed, onSave, onSt
         <div className="unsure">
           <p>{label("machineTranslated", true)}</p>
           {translation.failed.length > 0 && (
-            <p lang="en">
-              Some parts did not pass our translation check, so they are shown in English. Ask an interpreter about them.
-            </p>
+            <p>{label("translationFailed", true)}</p>
           )}
         </div>
       )}
@@ -204,7 +202,7 @@ export function PlanView({ plan, done, onToggle, saved, saveFailed, onSave, onSt
             )}
             {m.timesPerDay !== null && m.flags.length === 0 && (
               <fieldset className="doses">
-                <legend>Taken today</legend>
+                <legend>{label("takenToday")}</legend>
                 {Array.from({ length: Math.min(m.timesPerDay, 6) }, (_, i) =>
                   tick(`${day}:${m.id}:${i}`, `${m.name}, dose ${i + 1} of ${m.timesPerDay} today`, i + 1),
                 )}
@@ -257,31 +255,29 @@ export function PlanView({ plan, done, onToggle, saved, saveFailed, onSave, onSt
         </section>
       )}
 
-      <Reminders plan={plan} />
+      <Reminders plan={plan} label={label} />
 
       <section className="card no-print">
-        <h2>Keep this plan</h2>
+        <h2 {...local}>{label("keepPlan")}</h2>
         <label className="check">
           <input type="checkbox" checked={saved} onChange={(e) => onSave(e.target.checked)} />
-          <span>
-            Save on this device. Anyone who can open this browser can read it. Turn this off to delete it.
-          </span>
+          <span>{label("saveHere", true)}</span>
         </label>
         {saveFailed && (
           <p role="alert" className="error">
-            We could not save on this device. Print your plan to keep it.
+            {label("saveFailed", true)}
           </p>
         )}
         <div className="row">
           <button type="button" className="button secondary" onClick={() => window.print()}>
-            Print
+            {label("print")}
           </button>
           <button type="button" className="button secondary" onClick={onStartOver}>
-            Start over
+            {label("startOver")}
           </button>
         </div>
         {plan.readingGrade > 8 && (
-          <p className="hint">Some of this may still be hard to read. Ask your care team to go over it with you.</p>
+          <p className="hint">{label("hardToRead")}</p>
         )}
       </section>
     </div>
