@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import { translateItems } from "@/lib/client";
 import { FLAG_LABELS, LABELS, type LabelKey } from "@/lib/labels";
-import { isRtl, LANGUAGES } from "@/lib/languages";
+import { DEMO_LANGUAGE, isRtl, LANGUAGES } from "@/lib/languages";
 import type { Checked, FlagCode, Plan, Translation } from "@/lib/schema";
 import { planItems } from "@/lib/translate";
 import { Reminders } from "./Reminders";
@@ -17,6 +17,7 @@ interface Props {
   onSave: (on: boolean) => void;
   onStartOver: () => void;
   headingRef: RefObject<HTMLHeadingElement | null>;
+  demo: boolean;
 }
 
 // Daily ticks must clear at midnight, even if the page stays open.
@@ -30,7 +31,7 @@ function watchDay(changed: () => void) {
   };
 }
 
-export function PlanView({ plan, done, onToggle, saved, saveFailed, onSave, onStartOver, headingRef }: Props) {
+export function PlanView({ plan, done, onToggle, saved, saveFailed, onSave, onStartOver, headingRef, demo }: Props) {
   const [translation, setTranslation] = useState<Translation | null>(null);
   const [language, setLanguage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -121,12 +122,13 @@ export function PlanView({ plan, done, onToggle, saved, saveFailed, onSave, onSt
         <label htmlFor="language">Language / Idioma / 语言 / اللغة</label>
         <select id="language" value={language} onChange={(e) => chooseLanguage(e.target.value)} disabled={busy}>
           <option value="">English</option>
-          {LANGUAGES.map((l) => (
+          {LANGUAGES.filter((l) => !demo || l.code === DEMO_LANGUAGE).map((l) => (
             <option key={l.code} value={l.code} lang={l.code}>
               {l.name} ({l.english})
             </option>
           ))}
         </select>
+        {demo && <p className="hint">The demo has Spanish. The full version is built for {LANGUAGES.length} languages.</p>}
         <p role="status" className={busy ? "busy" : undefined}>
           {busy ? "Translating. This can take a minute." : ""}
         </p>

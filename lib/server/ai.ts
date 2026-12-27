@@ -2,20 +2,21 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import type { z } from "zod";
+import { DEMO_SPANISH } from "@/lib/demo-es";
+import { DEMO_LANGUAGE, findLanguage } from "@/lib/languages";
 import { SAMPLE_DRAFT, SAMPLE_TEXT } from "@/lib/sample";
 import { draftPlan, transcription, translatedItems, type DraftPlan, type TranslateItem } from "@/lib/schema";
+import { isDemo } from "./mode";
 import { SIMPLIFY_PROMPT, TRANSCRIBE_PROMPT, translatePrompt } from "./prompts";
 
 export class AiError extends Error {
-  constructor(readonly code: "refused" | "too_long" | "bad_output" | "not_set_up") {
+  constructor(readonly code: "refused" | "too_long" | "bad_output" | "demo_only") {
     super(code);
   }
 }
 
 // This model does not require 30-day retention. See docs/PRIVACY.md before changing it.
 const MODEL = process.env.PLAINRX_MODEL || "claude-opus-5-5";
-
-export const isFake = () => process.env.PLAINRX_FAKE_AI === "1" && process.env.NODE_ENV !== "production";
 
 let client: Anthropic | undefined;
 
@@ -26,6 +27,7 @@ async function ask<T extends z.ZodType>(
   effort: "medium" | "high",
 ): Promise<z.infer<T>> {
   client ??= new Anthropic({ timeout: 130_000, maxRetries: 1 });
+  if (isDemo()) throw new AiError("demo_only"); // Last line of defense: no demo path may reach the service.
   let message;
   let stopReason: string | null = null;
   try {
@@ -52,7 +54,6 @@ async function ask<T extends z.ZodType>(
 }
 
 export function transcribe(mediaType: "image/jpeg" | "image/png" | "image/webp", data: string) {
-  if (isFake()) return Promise.resolve({ text: SAMPLE_TEXT, readable: true });
   return ask(
     transcription,
     TRANSCRIBE_PROMPT,
@@ -65,8 +66,8 @@ export function transcribe(mediaType: "image/jpeg" | "image/png" | "image/webp",
 }
 
 export async function simplify(text: string): Promise<DraftPlan> {
-  if (isFake()) {
-    if (text.trim() !== SAMPLE_TEXT) throw new AiError("not_set_up");
+  if (isDemo()) {
+    if (text.trim() !== SAMPLE_TEXT) throw new AiError("demo_only");
     return SAMPLE_DRAFT;
   }
   // The papers cannot close the tag early and pose as instructions.
@@ -74,11 +75,14 @@ export async function simplify(text: string): Promise<DraftPlan> {
   return ask(draftPlan, SIMPLIFY_PROMPT, [{ type: "text", text: `<papers>\n${papers}\n</papers>` }], "high");
 }
 
-export async function translate(language: string, items: TranslateItem[]) {
-  if (isFake()) return items.map(({ id, text }) => ({ id, text: `[${language}] ${text}` }));
+export async function translate(code: string, items: TranslateItem[]) {
+  if (isDemo()) {
+    if (code !== DEMO_LANGUAGE) throw new AiError("demo_only");
+    return items.flatMap(({ id }) => (DEMO_SPANISH[id] ? [{ id, text: DEMO_SPANISH[id] }] : []));
+  }
   const result = await ask(
     translatedItems,
-    translatePrompt(language),
+    translatePrompt(findLanguage(code)!.english),
     [{ type: "text", text: JSON.stringify(items) }],
     "medium",
   );

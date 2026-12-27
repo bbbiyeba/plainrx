@@ -39,7 +39,7 @@ const AI_MESSAGES: Record<AiError["code"], string> = {
   refused: "We could not process this text. Please ask your care team to go over your papers with you.",
   too_long: "These papers are too long to do at once. Try one section at a time.",
   bad_output: "Something went wrong while reading your papers. Please try again.",
-  not_set_up: "This copy of PlainRx runs in test mode and only works with the sample papers.",
+  demo_only: "This is a demo. It only works with the sample papers, and Spanish is the only other language.",
 };
 
 /**

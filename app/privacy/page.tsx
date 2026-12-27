@@ -1,12 +1,21 @@
 import type { Metadata } from "next";
 import { DeleteSaved } from "@/components/DeleteSaved";
+import { isDemo } from "@/lib/server/mode";
 
-export const metadata: Metadata = { title: "Privacy: PlainRx" };
+export const metadata: Metadata = { title: "Privacy" };
 
 export default function Privacy() {
   return (
-    <div className="stack prose">
+    <main className="narrow stack prose">
       <h1>Your privacy</h1>
+      {isDemo() && (
+        <div className="notice">
+          <p>
+            <strong>This site is a demo.</strong> It works only with made-up papers. There is no place to add your own,
+            and nothing is sent to an AI service. The rest of this page describes the full version.
+          </p>
+        </div>
+      )}
       <h2>What leaves your phone or computer</h2>
       <ul>
         <li>The text you agree to send, and any photos you choose.</li>
@@ -39,6 +48,6 @@ export default function Privacy() {
         We try to remove your name, birth date, and record numbers from text before it is sent. This does not catch
         everything, so please check. We cannot remove them from photos. Cover them first.
       </p>
-    </div>
+    </main>
   );
 }
