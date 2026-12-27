@@ -8,6 +8,8 @@ PlainRx turns hospital discharge papers into steps you can follow, a medicine an
 
 No sign-up. The live site is a demo that uses made-up sample papers.
 
+**Status: ongoing project.** PlainRx is still being built and tested, so expect changes. Ideas and bug reports are welcome in [Issues](https://github.com/bbbiyeba/plainrx/issues).
+
 > **PlainRx does not replace your care team.** It is a reading helper. It does not give medical advice, and it can make mistakes. If something looks wrong or you are not sure, call your doctor, nurse, or pharmacist. In an emergency, call 911.
 
 ## Meet Jo
