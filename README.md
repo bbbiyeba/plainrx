@@ -1,13 +1,56 @@
 # PlainRx
 
-Turns hospital discharge papers into plain steps, a medicine and visit checklist, and calendar reminders, in the patient's own language.
+**Hospital papers, in plain words.**
 
-> **Test version. Do not use real patient papers.** PlainRx is a reading helper. It does not replace a doctor, nurse or pharmacist, and it can make mistakes.
+PlainRx turns hospital discharge papers into steps you can follow, a medicine and visit checklist, and reminders for your phone.
 
-- [Proposal: stack, MVP plan, screens, safety checks](docs/PROPOSAL.md)
-- [Privacy and patient data, with the launch checklist](docs/PRIVACY.md)
+### [Try it at plainrx.vercel.app →](https://plainrx.vercel.app)
 
-## Run it
+No sign-up. The live site is a demo that uses made-up sample papers.
+
+> **PlainRx does not replace your care team.** It is a reading helper. It does not give medical advice, and it can make mistakes. If something looks wrong or you are not sure, call your doctor, nurse, or pharmacist. In an emergency, call 911.
+
+## Meet Jo
+
+[![Cartoon of Jo at a kitchen table, puzzled by hospital papers. The words "PO TID?", "Taper?" and "Dyspnea?" float around, and Jo asks, "What do I do?"](docs/jo.jpg)](https://plainrx.vercel.app/#story)
+
+Jo comes home from the hospital with papers that say things like "PO TID" and "taper." PlainRx turns one line into "Take 1 capsule by mouth 3 times a day for 7 days." For another, it says it is not sure and tells Jo to ask first.
+
+[Watch Jo's story](https://plainrx.vercel.app/#story) (29 seconds, captioned, no sound), or [walk through the sample papers yourself](https://plainrx.vercel.app/app).
+
+## What it does
+
+- **Plain steps.** Rewrites medical words and short forms, aiming for a 6th-grade reading level.
+- **One checklist.** Puts medicines, doses, visits, and when to call for help in one place you can check off or print.
+- **Says when it is not sure.** Compares each dose, number, and date with the words on the papers. Anything that does not match is flagged, so you know to ask.
+- **Shows the original.** The exact words from the papers stay one tap away.
+- **Reminders.** Makes a calendar file for daily medicines and visits. Medicine names stay out of it unless you turn them on.
+- **Private by design.** No accounts, ads, or trackers. The server does not store papers, and a plan is saved only if you ask, on your own device.
+
+### In the demo and in the full version
+
+| | Live demo | Full version |
+|---|---|---|
+| Papers | Made-up sample | Photos or pasted text |
+| Translation | Spanish | All 12 languages |
+| Checklist, flags, and reminders | Yes | Yes |
+| AI service | Never called | Reads, rewrites, and translates |
+
+The full version is in this repository. It is still in testing and is not switched on for the public site. It stays off until the [launch checklist](docs/PRIVACY.md#launch-checklist) for real health information is done. **Do not use real patient papers.**
+
+## Languages
+
+Reads English papers and translates the plan into:
+
+Spanish (Español) · Simplified Chinese (简体中文) · Traditional Chinese (繁體中文) · Vietnamese (Tiếng Việt) · Tagalog · Korean (한국어) · Arabic (العربية) · French (Français) · Haitian Creole (Kreyòl Ayisyen) · Russian (Русский) · Portuguese (Português) · Amharic (አማርኛ)
+
+The English stays next to every translation, so a patient and a nurse can look at the same line. Translations are made by a computer and can be wrong.
+
+## For developers
+
+Built with Next.js, React, and TypeScript.
+
+### Run it
 
 Needs Node 22 or 24.
 
@@ -16,19 +59,33 @@ npm install
 npm run dev        # http://localhost:3000
 ```
 
-This starts **demo mode**: the homepage and the app, using only the made-up sample papers and fixed Spanish. There is no place to enter real papers, and the AI service is never called.
+This starts the same demo as the live site. It needs no API key.
 
-For the live service, copy `.env.example` to `.env.local`, then set `ANTHROPIC_API_KEY` and `PLAINRX_LIVE_AI=1`. Use made-up papers only until the launch checklist in [docs/PRIVACY.md](docs/PRIVACY.md) is done.
+To try the full version on your own computer, copy `.env.example` to `.env.local`, then set `ANTHROPIC_API_KEY` and `PLAINRX_LIVE_AI=1`. Use made-up papers only, and do not set `PLAINRX_LIVE_AI` on a public site before the launch checklist is done.
 
-## Deploy on Vercel
+### Check it
 
-1. On GitHub, make `main` the default branch (Settings → General → Default branch). Vercel publishes that branch.
-2. At [vercel.com/new](https://vercel.com/new), sign in with GitHub and import the `plainrx` repository. If it is not listed, choose the option to adjust GitHub permissions and give Vercel access to it.
-3. Leave every setting as it is. **Add no environment variables.** Choose Deploy.
+```sh
+npm run check      # lint, types, tests
+npm run build
+npm run eval       # live test on made-up papers; needs an API key and costs money
+```
 
-After that, each push to `main` updates the site, and each pull request gets its own preview link. Do not set `PLAINRX_LIVE_AI` on a public site before the launch checklist is done.
+`npm run eval` checks that each medicine in `evals/cases.ts` is either right or flagged, that stopped medicines are marked, and that the reading level is near 6th grade.
 
-## Change the look
+### Where things are
+
+| Path | What it is |
+|---|---|
+| `lib/verify.ts` | Compares the AI's draft with the papers and flags mismatches |
+| `lib/numbers.ts` | Reads numbers and "times a day" without AI |
+| `lib/translate.ts` | Checks translations for lost numbers and names |
+| `lib/reminders.ts` | Decides what can have a reminder and builds the calendar file |
+| `lib/redact.ts` | Takes labeled identifiers out of text before it is sent |
+| `lib/server/` | AI calls, prompts, and request limits |
+| `components/`, `app/` | Screens and API routes |
+
+### Change the look
 
 | To change | Edit |
 |---|---|
@@ -40,27 +97,10 @@ After that, each push to `main` updates the site, and each pull request gets its
 | The tap-a-line sample | `components/home/SampleExplorer.tsx` |
 | Header and footer | `app/layout.tsx` |
 
-## Check it
+### Read more
 
-```sh
-npm run check      # lint, types, tests
-npm run build
-npm run eval       # live test on made-up papers; needs an API key and costs money
-```
-
-`npm run eval` checks that each medicine in `evals/cases.ts` is either right or flagged, that stopped medicines are marked, and that the reading level is near 6th grade.
-
-## Where things are
-
-| Path | What it is |
-|---|---|
-| `lib/verify.ts` | Compares the AI's draft with the papers and flags mismatches |
-| `lib/numbers.ts` | Reads numbers and "times a day" without AI |
-| `lib/translate.ts` | Checks translations for lost numbers and names |
-| `lib/reminders.ts` | Decides what can have a reminder and builds the calendar file |
-| `lib/redact.ts` | Takes labeled identifiers out of text before it is sent |
-| `lib/server/` | AI calls, prompts, and request limits |
-| `components/`, `app/` | Screens and API routes |
+- [Proposal: stack, MVP plan, screens, safety checks](docs/PROPOSAL.md)
+- [Privacy and patient data, with the launch checklist](docs/PRIVACY.md)
 
 ## License
 
