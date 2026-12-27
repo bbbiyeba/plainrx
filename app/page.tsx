@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SampleExplorer, type SampleLine } from "@/components/home/SampleExplorer";
+import { StoryPlayer } from "@/components/story/StoryPlayer";
 import { FLAG_LABELS } from "@/lib/labels";
 import { LANGUAGES } from "@/lib/languages";
 import { SAMPLE_DRAFT, SAMPLE_TEXT } from "@/lib/sample";
@@ -37,11 +38,17 @@ export default function Home() {
             <Link href="/app" className="button">
               Try it with sample papers
             </Link>
-            <Link href="#how" className="button secondary">
-              See how it works
+            <Link href="#story" className="button secondary">
+              Watch Jo’s story
             </Link>
           </div>
         </div>
+      </section>
+
+      <section id="story" className="wrap story-section">
+        <h2>Meet Jo</h2>
+        <p className="intro">Jo just got home from the hospital with papers that are hard to read.</p>
+        <StoryPlayer />
       </section>
 
       <section id="try" className="band try">

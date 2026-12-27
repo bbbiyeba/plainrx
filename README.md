@@ -35,6 +35,8 @@ After that, each push to `main` updates the site, and each pull request gets its
 | Colors, widths, corners | The `:root` values at the top of `app/globals.css` |
 | Fonts | `app/layout.tsx` |
 | Homepage words and sections | `app/page.tsx` |
+| The Jo cartoon: captions and timing | `components/story/timeline.ts` |
+| The Jo cartoon: drawing | `components/story/Story.tsx` and `Person.tsx` |
 | The tap-a-line sample | `components/home/SampleExplorer.tsx` |
 | Header and footer | `app/layout.tsx` |
 
