@@ -221,7 +221,7 @@ export function PlainRxApp({ demo }: { demo: boolean }) {
         <p className="lead">
           These papers are made up. They have the short forms and hard words that real ones do.
         </p>
-        <pre className="slip" tabIndex={0} aria-label="Sample discharge papers">
+        <pre className="slip" tabIndex={0} role="region" aria-label="Sample discharge papers">
           {SAMPLE_TEXT}
         </pre>
         <div className="row">

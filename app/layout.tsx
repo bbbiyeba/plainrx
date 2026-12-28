@@ -2,17 +2,15 @@ import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible_Mono, Atkinson_Hyperlegible_Next } from "next/font/google";
 import Link from "next/link";
 import { showTestBanner } from "@/lib/server/mode";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 // Drawn by the Braille Institute to keep look-alike letters and numbers apart (1 l I, 0 O).
 const sans = Atkinson_Hyperlegible_Next({ subsets: ["latin", "latin-ext"], variable: "--font-sans", adjustFontFallback: false });
 const mono = Atkinson_Hyperlegible_Mono({ subsets: ["latin"], variable: "--font-mono", adjustFontFallback: false });
 
-// Vercel sets this to the site's public address, which link previews need.
-const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-
 export const metadata: Metadata = {
-  metadataBase: new URL(host ? `https://${host}` : "http://localhost:3000"),
+  metadataBase: new URL(SITE_URL),
   title: { default: "PlainRx: hospital papers in plain words", template: "%s | PlainRx" },
   description: "PlainRx turns hospital discharge papers into simple steps, a medicine list, and reminders.",
   openGraph: { type: "website", siteName: "PlainRx" },
@@ -25,9 +23,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${sans.variable} ${mono.variable}`}>
       <body>
         {showTestBanner() && (
-          <p className="demo" role="note">
+          <aside className="demo" aria-label="Test version">
             <strong>Test version.</strong> Do not use real patient papers.
-          </p>
+          </aside>
         )}
         <header className="top">
           <Link href="/" className="brand">
