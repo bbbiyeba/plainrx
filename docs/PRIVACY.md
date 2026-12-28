@@ -26,6 +26,7 @@ The "Do not use real patient papers" banner always shows in demo mode. With the 
 - **No caching.** API replies are marked `no-store`.
 - **Locked-down pages.** The security policy lets the page connect only to our own server. There are no analytics or outside scripts.
 - **Limits.** Requests from other sites are blocked, sizes are capped, and each address gets 30 requests per 10 minutes.
+- **Reading aloud stays on the device.** Only voices the browser marks as local are used. Others send the text to a company's server.
 - **Quiet reminders.** Calendar entries leave out medicine and clinic names unless the patient turns them on.
 - **Papers are treated as data.** The prompts say to ignore instructions inside them, the model has no tools, and the checks run on whatever comes back.
 

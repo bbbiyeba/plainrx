@@ -82,4 +82,4 @@ Paste, photo reading, text check, plain steps, medicine and visit lists, flags, 
 
 ### Later
 
-PDF upload, read-aloud, sharing with a caregiver, a hospital version, and reminders inside the app. The last three mean storing health data and need a new privacy review.
+PDF upload, sharing with a caregiver, a hospital version, and reminders inside the app. The last three mean storing health data and need a new privacy review.
