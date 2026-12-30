@@ -26,7 +26,7 @@ Jo comes home from the hospital with papers that say things like "PO TID" and "t
 - **One checklist.** Puts medicines, doses, visits, and when to call for help in one place you can check off or print.
 - **Says when it is not sure.** Compares each dose, number, and date with the words on the papers. Anything that does not match is flagged, so you know to ask.
 - **Shows the original.** The exact words from the papers stay one tap away.
-- **Reads aloud.** Speaks the whole plan or one part, warnings included, and marks each item as it goes. It uses only voices on your device.
+- **Reads aloud.** Speaks the whole plan or one part, warnings included, and marks each item as it goes. The English sample plan uses recordings. Everything else uses only voices on your device.
 - **Reminders.** Makes a calendar file for daily medicines and visits. Medicine names stay out of it unless you turn them on.
 - **Private by design.** No accounts, ads, or trackers. The server does not store papers, and a plan is saved only if you ask, on your own device.
 
