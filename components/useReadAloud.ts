@@ -7,6 +7,9 @@ import { pickVoice, speechFor, type Reading } from "@/lib/speech";
 const NONE: readonly SpeechSynthesisVoice[] = [];
 let voices = NONE;
 
+/** Some phones accept speech and then never start it. */
+const START_LIMIT_MS = 5_000;
+
 /** Browsers load their voices late, and some have none. */
 function watchVoices(changed: () => void) {
   const synth = window.speechSynthesis as SpeechSynthesis | undefined;
@@ -27,11 +30,13 @@ export function useReadAloud(plan: Plan, translation: Translation | null) {
   const [failed, setFailed] = useState(false);
   // The browser can drop speech that nothing points to. It also tells late events from an earlier run apart.
   const queue = useRef<SpeechSynthesisUtterance[]>([]);
+  const startTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const voice = pickVoice(available, translation?.language ?? "en");
 
   function silence() {
     queue.current = [];
+    clearTimeout(startTimer.current);
     window.speechSynthesis?.cancel();
   }
 
@@ -39,6 +44,11 @@ export function useReadAloud(plan: Plan, translation: Translation | null) {
     silence();
     setReading(null);
     setItemId(null);
+  }
+
+  function fail() {
+    stop();
+    setFailed(true);
   }
 
   function start(what: Reading) {
@@ -52,16 +62,17 @@ export function useReadAloud(plan: Plan, translation: Translation | null) {
       part.voice = pickVoice(available, lang) ?? voice;
       part.lang = part.voice?.lang ?? lang;
       part.rate = 0.9;
-      part.onstart = () => queue.current === run && setItemId(id);
-      part.onerror = () => {
+      part.onstart = () => {
         if (queue.current !== run) return;
-        stop();
-        setFailed(true);
+        clearTimeout(startTimer.current);
+        setItemId(id);
       };
+      part.onerror = () => queue.current === run && fail();
       return part;
     });
     run.at(-1)!.onend = () => queue.current === run && stop();
     queue.current = run;
+    startTimer.current = setTimeout(() => queue.current === run && fail(), START_LIMIT_MS);
     for (const part of run) window.speechSynthesis.speak(part);
   }
 
@@ -73,6 +84,47 @@ export function useReadAloud(plan: Plan, translation: Translation | null) {
       silence();
     };
   }, []);
+
+  // Phones go dark after a few seconds without a touch, and some stop talking when they do.
+  // Keep the screen on, and if speech was cut off while the page was hidden, say so.
+  const active = reading !== null;
+  useEffect(() => {
+    if (!active) return;
+    let lock: WakeLockSentinel | undefined;
+    let ended = false;
+    let check: ReturnType<typeof setTimeout> | undefined;
+    const stayAwake = async () => {
+      try {
+        const got = await navigator.wakeLock?.request("screen");
+        if (ended) await got?.release();
+        else lock = got;
+      } catch {
+        // Not allowed, such as in low power mode. Reading still works.
+      }
+    };
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      void stayAwake();
+      const synth = window.speechSynthesis;
+      if (synth.paused) synth.resume();
+      clearTimeout(check);
+      check = setTimeout(() => {
+        if (synth.speaking || synth.pending) return;
+        silence();
+        setReading(null);
+        setItemId(null);
+        setFailed(true);
+      }, 1_000);
+    };
+    void stayAwake();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      ended = true;
+      clearTimeout(check);
+      document.removeEventListener("visibilitychange", onVisible);
+      void lock?.release().catch(() => {});
+    };
+  }, [active]);
 
   return {
     canRead: voice !== null,

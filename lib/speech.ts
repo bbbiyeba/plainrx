@@ -50,13 +50,24 @@ export function pickVoice<V extends Voice>(voices: readonly V[], language: strin
 export const shownFlags = (item: Checked & { unsureReason: string | null }): FlagCode[] =>
   item.flags.filter((f) => f !== "model_unsure" || !item.unsureReason);
 
-/** Units that voices often spell out or misread. */
-const spokenEnglish = (text: string) =>
-  text
-    .replace(/(\d)\s*mcg\b/gi, "$1 micrograms")
-    .replace(/(\d)\s*mg\b/gi, "$1 milligrams")
-    .replace(/(\d)\s*ml\b/gi, "$1 milliliters")
-    .replace(/(\d)\s*°?\s*F\b/g, "$1 degrees Fahrenheit");
+/** Units that voices often spell out or misread. Other languages keep the printed unit. */
+const UNITS: Record<string, { mcg: string; mg: string; ml: string; f: string }> = {
+  en: { mcg: "micrograms", mg: "milligrams", ml: "milliliters", f: "degrees Fahrenheit" },
+  es: { mcg: "microgramos", mg: "miligramos", ml: "mililitros", f: "grados Fahrenheit" },
+};
+
+/** The words to say for a printed text. */
+function spoken(text: string, language: string): string {
+  // Said digit by digit, the way people dial it, not "nine hundred eleven".
+  const said = text.replace(/\b911\b/g, "9 1 1");
+  const unit = UNITS[language];
+  if (!unit) return said;
+  return said
+    .replace(/(\d)\s*mcg\b/gi, `$1 ${unit.mcg}`)
+    .replace(/(\d)\s*mg\b/gi, `$1 ${unit.mg}`)
+    .replace(/(\d)\s*ml\b/gi, `$1 ${unit.ml}`)
+    .replace(/(\d)\s*°?\s*F\b/g, `$1 ${unit.f}`);
+}
 
 const NUMBER_AND_UNIT = /^[\d.,\s]+(mg|mcg|g|ml)$/i;
 
@@ -67,8 +78,8 @@ export function speechFor(plan: Plan, translation: Translation | null, what: Rea
     const translated = translation?.text[key];
     out.push(
       translated
-        ? { id, text: translated, lang: translation.language }
-        : { id, text: spokenEnglish(english), lang: "en" },
+        ? { id, text: spoken(translated, translation.language), lang: translation.language }
+        : { id, text: spoken(english, "en"), lang: "en" },
     );
   };
   const label = (key: LabelKey, id: string | null = null) => say(id, `label.${key}`, LABELS[key]);
@@ -93,7 +104,7 @@ export function speechFor(plan: Plan, translation: Translation | null, what: Rea
       label(plan.medicines.length ? "compare" : "noMedicines");
       if (plan.missedDoses.length) {
         label("missedDoses");
-        for (const line of plan.missedDoses) out.push({ id: null, text: spokenEnglish(line), lang: "en" });
+        for (const line of plan.missedDoses) out.push({ id: null, text: spoken(line, "en"), lang: "en" });
       }
       for (const m of plan.medicines) {
         out.push({ id: m.id, text: m.name, lang: "en" });
@@ -102,7 +113,8 @@ export function speechFor(plan: Plan, translation: Translation | null, what: Rea
         // Printed doses stay in English on screen. Say one in another language only if it is just a number and unit.
         if (m.dose && m.action !== "stop" && (!translation || NUMBER_AND_UNIT.test(m.dose))) {
           label("dose", m.id);
-          out.push({ id: m.id, text: translation ? m.dose : spokenEnglish(m.dose), lang: translation?.language ?? "en" });
+          const lang = translation?.language ?? "en";
+          out.push({ id: m.id, text: spoken(m.dose, lang), lang });
         }
         unsure(m);
       }

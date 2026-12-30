@@ -52,6 +52,16 @@ describe("speechFor", () => {
     expect(texts(plan, null, "medicines")).toContain("500 milligrams");
     expect(texts(plan, null, "warningSigns")).toContain("Your fever goes above 101.5 degrees Fahrenheit.");
   });
+  it("says 911 one digit at a time, in any language", () => {
+    expect(texts(plan, null, "all")).toContain("If you think this is an emergency, call 9 1 1 now.");
+    const said = texts(plan, { ...spanish, language: "vi" }, "all");
+    expect(said.some((t) => t.includes("9 1 1"))).toBe(true);
+    expect(said.some((t) => t.includes("911"))).toBe(false);
+  });
+  it("says units in Spanish", () => {
+    expect(texts(plan, spanish, "medicines")).toContain("500 miligramos");
+    expect(texts(plan, spanish, "warningSigns")).toContain("ES Your fever goes above 101.5 grados Fahrenheit.");
+  });
   it("says a translation was made by a computer, and uses English for parts that failed", () => {
     const text: Record<string, string> = { ...spanish.text };
     delete text.m1;
