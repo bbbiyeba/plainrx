@@ -7,6 +7,9 @@ import { SAMPLE_DRAFT, SAMPLE_TEXT } from "@/lib/sample";
 import { verifyPlan } from "@/lib/verify";
 
 /** The same checked plan the app shows, so the homepage cannot drift from the product. */
+/** One line of the sample papers, followed through "How it works". */
+const example = SAMPLE_DRAFT.medicines[0]!;
+
 function sampleLines(): SampleLine[] {
   const plan = verifyPlan(SAMPLE_TEXT, SAMPLE_DRAFT);
   const why = (item: { flags: (keyof typeof FLAG_LABELS)[]; unsureReason: string | null }) =>
@@ -63,16 +66,34 @@ export default function Home() {
         <h2>How it works</h2>
         <ol>
           <li>
-            <h3>Add your papers</h3>
-            <p>Take a photo of each page, or paste the text from your patient portal.</p>
+            <div>
+              <h3>Add your papers</h3>
+              <p>Take a photo of each page, or paste the text from your patient portal.</p>
+            </div>
+            <p className="slip photo">{example.quote}</p>
           </li>
           <li>
-            <h3>Check the words</h3>
-            <p>See exactly what PlainRx read. Fix anything wrong before it goes further.</p>
+            <div>
+              <h3>Check the words</h3>
+              <p>See exactly what PlainRx read. Fix anything wrong before it goes further.</p>
+            </div>
+            <p className="slip">
+              START amoxicillin <mark>500 mg</mark> capsule, <mark>1 capsule</mark> PO <mark>TID</mark> for{" "}
+              <mark>7 days</mark>
+            </p>
           </li>
           <li>
-            <h3>Follow your plan</h3>
-            <p>Get short steps, your medicines, your visits, and when to call for help. Then set reminders.</p>
+            <div>
+              <h3>Follow your plan</h3>
+              <p>Get short steps, your medicines, your visits, and when to call for help. Then set reminders.</p>
+            </div>
+            <div className="card">
+              <h4>{example.name}</h4>
+              <p>{example.plain}</p>
+              <p aria-hidden="true">
+                Taken today: 1<span className="box on" />2<span className="box" />3<span className="box" />
+              </p>
+            </div>
           </li>
         </ol>
         <p className="hint">On this test site, step 1 uses the sample papers.</p>
