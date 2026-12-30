@@ -74,7 +74,16 @@ npm run build
 npm run eval       # live test on made-up papers; needs an API key and costs money
 ```
 
-`npm run eval` checks that each medicine in `evals/cases.ts` is either right or flagged, that stopped medicines are marked, and that the reading level is near 6th grade.
+`npm run eval` checks that each medicine in `evals/cases.ts` is either right or flagged, that stopped medicines are marked, and that the reading level is near 6th grade. It also reads a made-up photo and checks that numbers and medicine names survive in all 12 languages.
+
+### Live AI test
+
+You can run the same test on GitHub, without installing anything. It uses made-up papers only and costs money each time.
+
+1. In the repo, open **Settings > Secrets and variables > Actions** and add a secret named `ANTHROPIC_API_KEY`. Use a key with a low spending limit.
+2. Open **Actions > Live AI test** and press **Run workflow**.
+
+This does not turn on AI for the website.
 
 ### Where things are
 
