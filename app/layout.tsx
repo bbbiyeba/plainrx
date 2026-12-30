@@ -57,6 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </span>
               <Link href="/license">MIT License</Link>
               <Link href="/privacy">Privacy</Link>
+              <Link href="/terms">Terms</Link>
             </p>
           </div>
         </footer>
