@@ -28,6 +28,9 @@ const VOICE_LANGS: Record<string, string[]> = {
 const NOVELTY =
   /^(albert|bad news|bahh|bells|boing|bubbles|cellos|eddy|flo|fred|good news|grandma|grandpa|jester|junior|kathy|organ|ralph|reed|rocko|sandy|shelley|superstar|trinoids|whisper|wobble|zarvox)\b/i;
 
+/** Names that devices give their more natural voices. */
+const NATURAL = /\b(premium|enhanced|natural|siri|neural)\b/i;
+
 /**
  * A voice for this language that is on the device. Other voices send the words to a company's
  * server, and these words are health information, so they are never used.
@@ -40,7 +43,7 @@ export function pickVoice<V extends Voice>(voices: readonly V[], language: strin
       return tag === want || tag.startsWith(`${want}-`);
     });
     const normal = matches.filter((v) => !NOVELTY.test(v.name));
-    const best = normal.find((v) => v.default) ?? normal[0] ?? matches[0];
+    const best = normal.find((v) => NATURAL.test(v.name)) ?? normal.find((v) => v.default) ?? normal[0] ?? matches[0];
     if (best) return best;
   }
   return null;
@@ -113,6 +116,7 @@ export function speechFor(plan: Plan, translation: Translation | null, what: Rea
         // Printed doses stay in English on screen. Say one in another language only if it is just a number and unit.
         if (m.dose && m.action !== "stop" && (!translation || NUMBER_AND_UNIT.test(m.dose))) {
           label("dose", m.id);
+          out.at(-1)!.text += ":";
           const lang = translation?.language ?? "en";
           out.push({ id: m.id, text: spoken(m.dose, lang), lang });
         }
@@ -150,4 +154,26 @@ export function speechFor(plan: Plan, translation: Translation | null, what: Rea
   if (what === "all") Object.values(sections).forEach((read) => read());
   else sections[what]();
   return out;
+}
+
+/** Joins the parts of one item, so a voice reads it as one thought instead of separate scraps. */
+export function joinParts(parts: Speech[]): Speech[] {
+  const out: Speech[] = [];
+  for (const part of parts) {
+    const last = out.at(-1);
+    if (last && part.id !== null && last.id === part.id && last.lang === part.lang) {
+      last.text += `${/[\p{P}]$/u.test(last.text) ? "" : "."} ${part.text}`;
+    } else out.push({ ...part });
+  }
+  return out;
+}
+
+/**
+ * Where the recording of a line of the sample plan is. The name comes from the words, so a changed
+ * line can never play an old recording. tests/recordings.test.ts checks that each one exists.
+ */
+export function recordingUrl(text: string): string {
+  let hash = 0x811c9dc5;
+  for (const char of text) hash = Math.imul(hash ^ char.codePointAt(0)!, 0x01000193) >>> 0;
+  return `/voice/${hash.toString(16).padStart(8, "0")}.mp3`;
 }

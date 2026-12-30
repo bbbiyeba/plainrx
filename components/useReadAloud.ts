@@ -2,13 +2,14 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Plan, Translation } from "@/lib/schema";
-import { pickVoice, speechFor, type Reading } from "@/lib/speech";
+import { joinParts, pickVoice, recordingUrl, speechFor, type Reading, type Speech } from "@/lib/speech";
 
 const NONE: readonly SpeechSynthesisVoice[] = [];
 let voices = NONE;
 
 /** Some phones accept speech and then never start it. */
 const START_LIMIT_MS = 5_000;
+const DOWNLOAD_LIMIT_MS = 15_000;
 
 /** Browsers load their voices late, and some have none. */
 function watchVoices(changed: () => void) {
@@ -23,20 +24,24 @@ function watchVoices(changed: () => void) {
   return () => synth.removeEventListener?.("voiceschanged", refresh);
 }
 
-export function useReadAloud(plan: Plan, translation: Translation | null) {
+/** `sample` is true for the built-in sample plan, which has recordings in English. */
+export function useReadAloud(plan: Plan, translation: Translation | null, sample: boolean) {
   const available = useSyncExternalStore(watchVoices, () => voices, () => NONE);
   const [reading, setReading] = useState<Reading | null>(null);
   const [itemId, setItemId] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   // The browser can drop speech that nothing points to. It also tells late events from an earlier run apart.
-  const queue = useRef<SpeechSynthesisUtterance[]>([]);
+  const queue = useRef<readonly unknown[]>([]);
+  const audio = useRef<HTMLAudioElement | null>(null);
   const startTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const voice = pickVoice(available, translation?.language ?? "en");
+  const recorded = sample && !translation;
 
   function silence() {
     queue.current = [];
     clearTimeout(startTimer.current);
+    audio.current?.pause();
     window.speechSynthesis?.cancel();
   }
 
@@ -51,17 +56,43 @@ export function useReadAloud(plan: Plan, translation: Translation | null) {
     setFailed(true);
   }
 
+  function playRecordings(parts: Speech[]) {
+    // One player for the whole run: phones only let a player that was started by a tap keep going.
+    const player = (audio.current ??= new Audio());
+    const failThis = () => queue.current === parts && fail();
+    const play = (i: number) => {
+      const part = parts[i];
+      if (queue.current !== parts) return;
+      if (!part) return stop();
+      clearTimeout(startTimer.current);
+      startTimer.current = setTimeout(failThis, DOWNLOAD_LIMIT_MS);
+      player.onplaying = () => {
+        if (queue.current !== parts) return;
+        clearTimeout(startTimer.current);
+        setItemId(part.id);
+      };
+      player.onended = () => play(i + 1);
+      player.onerror = failThis;
+      player.src = recordingUrl(part.text);
+      player.play().catch(failThis);
+    };
+    queue.current = parts;
+    play(0);
+  }
+
   function start(what: Reading) {
     silence();
     setFailed(false);
     setReading(what);
     setItemId(null);
-    const run = speechFor(plan, translation, what).map(({ id, text, lang }) => {
+    const parts = joinParts(speechFor(plan, translation, what));
+    if (recorded) return playRecordings(parts);
+    const run = parts.map(({ id, text, lang }) => {
       const part = new SpeechSynthesisUtterance(text);
       // Never leave the choice to the browser: its default may be a voice that sends the words away.
       part.voice = pickVoice(available, lang) ?? voice;
       part.lang = part.voice?.lang ?? lang;
-      part.rate = 0.9;
+      part.rate = 0.95;
       part.onstart = () => {
         if (queue.current !== run) return;
         clearTimeout(startTimer.current);
@@ -105,6 +136,10 @@ export function useReadAloud(plan: Plan, translation: Translation | null) {
     const onVisible = () => {
       if (document.visibilityState !== "visible") return;
       void stayAwake();
+      if (recorded) {
+        if (audio.current?.paused && !audio.current.ended) audio.current.play().catch(() => {});
+        return;
+      }
       const synth = window.speechSynthesis;
       if (synth.paused) synth.resume();
       clearTimeout(check);
@@ -124,10 +159,10 @@ export function useReadAloud(plan: Plan, translation: Translation | null) {
       document.removeEventListener("visibilitychange", onVisible);
       void lock?.release().catch(() => {});
     };
-  }, [active]);
+  }, [active, recorded]);
 
   return {
-    canRead: voice !== null,
+    canRead: recorded || voice !== null,
     reading,
     itemId,
     failed,

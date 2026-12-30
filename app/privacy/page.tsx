@@ -41,7 +41,8 @@ export default function Privacy() {
       <h2>Reading aloud</h2>
       <p>
         PlainRx uses only voices that your browser says are on your device. It skips voices that send the words to
-        another company. If your device has no voice for a language, reading aloud is turned off.
+        another company. If your device has no voice for a language, reading aloud is turned off. The sample plan
+        in English plays recordings from this site instead.
       </p>
       <h2>Your calendar</h2>
       <p>

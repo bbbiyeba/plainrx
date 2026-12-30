@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEMO_LANGUAGE } from "@/lib/languages";
 import { SAMPLE_DRAFT, SAMPLE_TEXT } from "@/lib/sample";
-import { pickVoice, speechFor } from "@/lib/speech";
+import { joinParts, pickVoice, speechFor } from "@/lib/speech";
 import { labelItems, planItems } from "@/lib/translate";
 import { verifyPlan } from "@/lib/verify";
 
@@ -22,12 +22,30 @@ describe("pickVoice", () => {
     const voices = [voice("Mónica", "es-ES"), voice("Eddy (Spanish (Mexico))", "es-MX"), voice("Paulina", "es-MX")];
     expect(pickVoice(voices, "es")?.name).toBe("Paulina");
   });
+  it("prefers a more natural voice, but still only one on the device", () => {
+    const voices = [voice("Samantha", "en-US", true, true), voice("Ava (Premium)", "en-US"), voice("Aria Online (Natural)", "en-US", false)];
+    expect(pickVoice(voices, "en")?.name).toBe("Ava (Premium)");
+  });
   it("reads Android and Filipino tags and keeps the two Chinese scripts apart", () => {
     expect(pickVoice([voice("a", "fil_PH")], "tl")?.name).toBe("a");
     expect(pickVoice([voice("a", "zh-CN"), voice("b", "zh-TW")], "zh-Hant")?.name).toBe("b");
     expect(pickVoice([voice("a", "zh-CN")], "zh-Hant")).toBeNull();
   });
   it("does not borrow another language", () => expect(pickVoice([voice("a", "en-US")], "ht")).toBeNull());
+});
+
+describe("joinParts", () => {
+  it("reads a medicine as one thought and keeps headings apart", () => {
+    const said = joinParts(speechFor(plan, null, "medicines"));
+    expect(said[0]!.text).toBe("Your medicines");
+    expect(said.find((s) => s.id === "m1")?.text).toBe(
+      "amoxicillin. New: start taking. Take 1 capsule of amoxicillin by mouth 3 times a day for 7 days. Dose: 500 milligrams",
+    );
+  });
+  it("does not mix languages in one part", () => {
+    const m1 = joinParts(speechFor(plan, spanish, "medicines")).filter((s) => s.id === "m1");
+    expect(m1.map((s) => s.lang)).toEqual(["en", "es"]);
+  });
 });
 
 describe("speechFor", () => {

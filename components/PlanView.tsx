@@ -40,7 +40,7 @@ export function PlanView({ plan, done, onToggle, saved, saveFailed, onSave, onSt
   const [error, setError] = useState("");
   const day = useSyncExternalStore(watchDay, today, () => "");
 
-  const voice = useReadAloud(plan, translation);
+  const voice = useReadAloud(plan, translation, demo);
 
   async function chooseLanguage(code: string) {
     voice.stop();
