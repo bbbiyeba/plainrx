@@ -4,6 +4,7 @@ import type { FlagCode } from "./schema";
 /*
  * Fixed Spanish for the sample papers, so the demo needs no AI service.
  * It has not been reviewed by a qualified translator. Do not reuse it for real care.
+ * docs/SPANISH-REVIEW.md is made from this file. After a change, run: npx vitest run -u tests/spanish.test.ts
  */
 
 const PLAN: Record<string, string> = {
@@ -12,27 +13,27 @@ const PLAN: Record<string, string> = {
   s3: "Beba de 6 a 8 vasos de líquido al día, a menos que le hayan dicho que beba menos.",
   w1: "Le cuesta más respirar.",
   w2: "Le duele el pecho.",
-  w3: "La fiebre le sube a más de 101.5 F.",
+  w3: "La fiebre le sube a más de 101.5 grados Fahrenheit.",
   m1: "Tome 1 cápsula de amoxicillin por la boca 3 veces al día por 7 días.",
   m2: "Tome 1 tableta de lisinopril por la boca una vez al día.",
-  m3: "Si le silba el pecho, use 2 inhalaciones del albuterol inhaler. Espere de 4 a 6 horas antes de usarlo otra vez.",
+  m3: "Si le silba el pecho, use 2 inhalaciones de su inhalador (albuterol inhaler). Espere de 4 a 6 horas antes de usarlo otra vez.",
   m4: "Deje de tomar ibuprofen.",
-  m5: "Sus papeles mencionan prednisone, pero no dicen cuánto tomar. Pregunte antes de tomarlo.",
-  "m5.why": "Los papeles no dicen cuánto prednisone tomar ni cuándo.",
+  m5: "Sus papeles mencionan prednisone, pero no dicen cuánta tomar. Pregunte antes de tomarla.",
+  "m5.why": "Los papeles no dicen cuánta prednisone tomar ni cuándo.",
   a1: "Vea al Dr. Rivera el martes 9 de marzo de 2027 a las 2:30 PM.",
-  a2: "Llame a radiología para pedir una radiografía del pecho en 6 semanas.",
-  q1: "¿Cuánto prednisone debo tomar y por cuánto tiempo?",
+  a2: "Necesita una radiografía del pecho en 6 semanas. Llame a radiología para hacer la cita.",
+  q1: "¿Cuánta prednisone debo tomar y por cuánto tiempo?",
 };
 
 const LABELS_ES: Record<LabelKey, string> = {
   notCareTeam:
     "PlainRx es una ayuda para leer. No reemplaza a su equipo médico. Puede cometer errores. Siga siempre sus papeles y lo que le diga su equipo médico.",
-  emergency: "Si cree que es una emergencia, llame al 911 ahora.",
+  emergency: "Si cree que es una emergencia, llame al 911 ahora mismo.",
   machineTranslated:
     "Una computadora hizo esta traducción. Ningún traductor la ha revisado. Pida un intérprete a su equipo médico. Usted tiene derecho a pedirlo.",
   warningSigns: "Cuándo pedir ayuda",
   noWarningSigns:
-    "No encontramos una lista de señales de peligro en sus papeles. Pregunte a su equipo médico a qué debe estar atento.",
+    "No encontramos una lista de señales de peligro en sus papeles. Pregunte a su equipo médico qué síntomas debe vigilar.",
   steps: "Qué hacer",
   medicines: "Sus medicinas",
   noMedicines: "No encontramos medicinas en sus papeles. Si esperaba alguna, llame a su equipo médico.",
@@ -54,7 +55,7 @@ const LABELS_ES: Record<LabelKey, string> = {
   unclearText: "No se pudieron leer algunas palabras de su foto. A este plan le puede faltar algo.",
   takenToday: "Tomada hoy",
   translationFailed:
-    "Algunas partes no pasaron nuestra revisión de traducción, así que están en inglés. Pregunte a un intérprete.",
+    "Algunas partes no pasaron nuestra revisión de traducción, así que están en inglés. Pregunte a un intérprete sobre ellas.",
   hardToRead: "Algunas partes pueden ser difíciles de leer. Pida a su equipo médico que las repase con usted.",
   setReminders: "Poner recordatorios",
   pickTimes:
